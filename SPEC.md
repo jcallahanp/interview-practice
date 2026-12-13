@@ -15,13 +15,13 @@ I am John, preparing for the Boomi hiring-manager round. I print the question ba
 - Web research on Boomi's interview process: `research/findings.md`.
 
 ## Requirements
-1. About 18 conceptual questions: what a 45-minute round can hold (12 to 15 asked) plus a small margin. Mostly "tell me about a time when".
+1. About 24 conceptual questions: what a 45-minute round can hold (12 to 15 asked) plus a small margin. Mostly "tell me about a time when".
 2. Depth matches the research: hiring-manager round = experience, fit, behavioral. No technical drills; that belongs to the demo round.
 3. The portfolio, above all the Boomi presales build (West POV), gets its own questions.
-4. Every question traces to a source tag: JD, résumé, cover letter, portfolio, research, or interviewer note.
+4. Includes "tell me about your experience" questions on the JD's core technical requirements (APIs, web services, API management, messaging, iPaaS, LLMs, prompt engineering, LLM platform APIs). No source tags on the page.
 5. Covers the five story types in the interviewer note: technical challenge, conflict, mistake, fast learn, persuasion.
 6. Includes questions to prepare for the interviewer and a feedback ask.
-7. Prints cleanly: plain headings, numbered questions, no answers.
+7. Deliverable is a PDF of 1 to 2 printed pages: plain headings, numbered questions, no answers. Built by `build_pdf.py`; no markdown copy.
 
 ## Out of scope
 Answers, mock-interview scripts, round 3 demo prep.

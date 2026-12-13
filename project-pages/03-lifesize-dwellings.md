@@ -53,7 +53,7 @@ The old site was one static page: low-resolution photos, no project pages, no SE
 ### Security
 - **Secrets:** credentials kept out of code. Boomi credentials are Cloudflare environment secrets.
 - **Authentication:** proving who is calling. The function sends Boomi Basic auth over TLS; Boomi sends the adapter a shared secret, without which it returns `unauthorized`.
-- **OAuth and authorization:** OAuth issues scoped, expiring tokens; authorization decides what a caller may do. None here: any caller with the secret may use the adapter, which runs as the sheet owner. Enterprise option: OAuth client credentials.
+- **OAuth and authorization:** OAuth issues scoped, expiring tokens; authorization decides what a caller may do. Boomi's listener login can only call the APIs on its component filter; the adapter has no authorization beyond the shared secret, and any caller with it may use the adapter, which runs as the sheet owner. Enterprise option: OAuth client credentials.
 - **Data location:** leads pass through a US East Boomi cloud into a Google Sheet.
 - **Known weakness:** the adapter key is a plain property; production should encrypt it.
 

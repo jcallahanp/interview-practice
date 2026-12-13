@@ -15,8 +15,8 @@ from reportlab.platypus.flowables import HRFlowable
 INK, RULE = HexColor("#1a1a1a"), HexColor("#c9ccd1")
 title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=17, leading=21, textColor=INK)
 sub = ParagraphStyle("s", fontName="Helvetica", fontSize=10, leading=13, textColor=INK)
-head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=INK, spaceBefore=7, spaceAfter=2)
-head3 = ParagraphStyle("h3", fontName="Helvetica-Bold", fontSize=9.5, leading=12, textColor=INK, spaceBefore=4, spaceAfter=0)
+head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=INK, spaceBefore=6, spaceAfter=2)
+head3 = ParagraphStyle("h3", fontName="Helvetica-Bold", fontSize=9.5, leading=11.5, textColor=INK, spaceBefore=3, spaceAfter=0)
 body = ParagraphStyle("b", fontName="Helvetica", fontSize=9, leading=11.3, textColor=INK, spaceAfter=0)
 mark = ParagraphStyle("m", parent=body, alignment=2)
 MARK_W = 0.24 * inch

@@ -1,100 +1,95 @@
 # Boomi Presales Build: West POV
 
-A MES-to-SAP proof of value built in Boomi against stand-in systems, inside a presales cycle for one real account.
+A MES-to-SAP proof of value in Boomi on stand-in systems, inside a presales cycle for one real account.
 
 ## What it is
-A presales cycle for West Pharmaceutical, run with five GTM tools and ending in a Boomi proof of value (POV). The buyer and call are **simulated**; the plant MES and SAP S/4HANA are **stand-ins** with fictional data on a Cloudflare Worker. The build posts plant events to SAP with an audit trail, syncs material data to each site, and adds an AI triage agent.
+A presales cycle for West Pharmaceutical, run with five GTM tools, ending in a Boomi proof of value (POV). The buyer and call are **simulated**; the plant MES and SAP S/4HANA are **stand-ins** with fictional data on a Cloudflare Worker.
 
 ## The business problem
-West is rolling out SAP S/4HANA site by site (public job posts). In the simulated call, each new site rebuilds point-to-point interfaces, and late material master updates hold up batch release. App-to-app work runs mostly on SAP PI/PO; its mainstream maintenance ends December 2027. The buyer's metric: data migration effort per site from about 12 weeks to 6. Quality requires an audit trail of every data change.
+West is rolling out SAP S/4HANA site by site (public job posts). In the simulated call, the buyer said: each new site rebuilds point-to-point interfaces; late material master updates hold up batch release; app-to-app work runs on SAP PI/PO, custom code and flat files; Quality requires an audit trail of every data change. Her metric: data migration effort per site from about 12 weeks to 6. SAP PI/PO mainstream maintenance ends December 2027.
 
 ## How it works, end to end
-Presales: the Account Scorer screened 50 accounts; West tied for the top score. The Account Researcher briefed from 20 public sources. The Call Simulator ran a 15-minute call covering all 8 MEDDPICC elements. The Call Analyst wrote 7 POV success criteria and a mutual plan. Build flow:
+Presales: the Account Scorer screened 50 accounts; West tied for the top score. A 15-minute simulated call covered all 8 MEDDPICC elements. The Call Analyst wrote 7 POV success criteria and a mutual plan. Build flow:
 
-1. The MES sends 1 to 500 order confirmations and goods movements as one envelope over HTTPS to the API gateway, with its key.
-2. The gateway checks key, plan and rate limit and forwards to the Plant Events API.
-3. The API checks business rules, answers 202, and publishes the envelope as one message to an EU-region Event Streams topic. An Atom Queue kick starts posting.
-4. Post Events to SAP consumes it and checks the envelope ID against the audit store; a resend makes no SAP call.
-5. The audit writer records `pending`, one OData `$batch` goes to SAP, and the row commits with before and after values. A failed commit cancels the SAP change and marks the row `reversed`.
+1. The MES sends 1 to 500 order confirmations and goods movements as one envelope over HTTPS, with its gateway key.
+2. The gateway checks key, plan and rate limit, then forwards to the Plant Events API.
+3. The API checks business rules, publishes one message to an EU-region Event Streams topic, sends an Atom Queue kick, then answers 202. If queueing fails, the MES gets 503 and resends.
+4. Post Events to SAP consumes it and checks the envelope ID in the audit store. An already closed envelope makes no SAP call.
+5. The audit writer records `pending`, an OData-style `$batch` call goes to the SAP stand-in, and the row commits with before and after values; a failed commit cancels the SAP change (`reversed`).
 6. Every 5 minutes, Sync Material Master reads SAP change pointers, updates the Data Hub golden record and sends one mapped update per target per site.
 7. The triage agent reads the Insight API through the gateway; its one write tool, a material resync, needs human approval.
 
 ## Components
-- **Plant Events API:** API Service with business rules; 400 on a rule failure.
-- **Post Events to SAP:** listener, duplicate check, maps, 5 retries with back-off.
-- **Sync Material Master:** scheduled; the site list is an extension value.
-- **Material golden record:** Data Hub model matched on material number.
-- **Write Audit Entry (shared):** `pending` row, then `committed`, `reversed` or `failed`.
-- **Handle Error (shared):** dead letter first, then alert and audit `failed`. Sweeps resolve stuck `pending` rows.
-- **Insight API:** audit changes, sync status, flow health, resync.
-- **API gateway:** Boomi Cloud API Management; two plans, one key per consumer.
-- **Triage agent:** Agent Garden agent, four API tools.
+- **Processes:** Plant Events API, Post Events to SAP (duplicate check, maps, retries), Sync Material Master (site list in an extension).
+- **Sweeps:** two 5-minute processes; resolve stuck `pending` rows and mark open dead-lettered envelopes `failed`.
+- **Shared sub-processes:** Write Audit Entry (`pending`, then `committed`, `reversed` or `failed`); Handle Error (dead letter first, then alert and audit `failed`).
+- **Insight API, gateway and agent:** Insight API for audit changes, sync status, flow health and resync; Cloud API Management with two plans; Agent Garden agent with four tools.
 
 ## Technical concepts
 ### Web services and APIs
-- **REST:** resources over HTTP with methods and status codes. The MES POSTs JSON; the Insight API answers GETs.
-- **OData:** SAP's REST-based protocol. `$batch` carries many operations in one call; one per envelope here.
+- **REST:** an architectural style on top of HTTP (the transport): resources at URLs, standard methods, stateless calls, usually JSON. SOAP instead uses an XML envelope, a WSDL and one endpoint. The MES POSTs envelopes; the Insight API takes GETs and a resync POST.
+- **OData:** an open OASIS standard, started at Microsoft, for REST-style data APIs; SAP uses it for S/4HANA APIs. The stand-in takes an OData-style `$batch`: one JSON envelope, not real multipart.
 
 ### API design and API management
-- **Contract:** portal docs come from the runtime's generated OpenAPI. A profile root named `Root` broke it; a rename fixed it.
-- **Versioning:** paths carry `v1`; releases are packaged component versions.
-- **Plans:** MES 5 calls a second and 5,000 a day; agent 2 and 1,000. Excess gets 429.
-- **Validation:** the Insight API allow-lists query values; injection gets 400.
+- **API gateway:** a front door that checks callers before the backend. Cloud API Management fronts both APIs.
+- **Plans and rate limits:** a plan sets how often a key may call. MES: 5 a second, 5,000 a day; agent: 2 a second, 1,000 a day. Excess gets 429.
+- **Contract:** the published request and response format. Portal docs come from generated OpenAPI.
+- **Versioning:** labelling changes so callers do not break. Paths carry `v1`; releases are packaged versions.
+- **Validation:** rejecting bad input at the edge. The Insight API allow-lists query values; injection gets 400.
 
 ### Enterprise messaging and events
-- **Async:** the API answers before SAP is touched; the plant never waits on SAP.
-- **Dead letter:** a topic holding failed messages with the reason.
-- **Idempotency:** a repeat makes no second change. The envelope ID is the key; after a lost SAP reply, the retry's 409 is read back and committed once.
-- **Acknowledge on receipt:** the message counts as delivered when read, not after commit; acknowledge-later failed in testing.
+- **Async and topics:** the caller does not wait; the API answers before SAP is touched. A topic is a named stream producers write and consumers read; one message per envelope.
+- **Dead letter:** a topic for failed messages, here with the reason.
+- **Retries:** trying a failed call again. A transient SAP error gets one immediate retry, then requeues, up to 5 attempts about 2 minutes apart, then Handle Error and dead letter.
+- **At-least-once delivery:** unacknowledged messages are redelivered. Acknowledging on receipt leaves a crash window before the first audit row; acknowledge-later failed in testing.
+- **Idempotency:** a repeat makes no second change. If the last status is `pending`, it posts again; if SAP already has it, the unique envelope ID returns 409 and the posting is read back.
 
 ### Integration architecture
-- **iPaaS hub:** one platform replaces point-to-point site interfaces; site two needed 0 of 85 components new or changed.
-- **Runtime:** shared Boomi test cloud for the POV; in production, one per plant DMZ, outbound port 443 only.
-- **Mapping:** maps reshape events for SAP and golden records for each site target.
+- **iPaaS hub:** a cloud platform connecting systems through one hub, not point-to-point. Site two needed 0 of 85 components changed.
+- **Runtime:** the engine that runs processes, in Boomi's cloud or local. The POV used a shared test cloud; production would put (Next Phase) a local runtime in each plant DMZ calling out on port 443 only, so no inbound firewall port opens.
+- **Mapping:** reshaping data between formats: events into SAP calls, golden records into one shape per site target.
 
 ### Data handling and quality
-- **Master data:** one golden record per material. Base unit is a fixed list, so a bad unit is quarantined before any site.
-- **Audit store:** append-only; database triggers refuse updates and deletes.
+- **Golden record and MDM:** master data management keeps one trusted record per entity. Data Hub matches on material number, quarantining bad base units.
+- **Audit store:** a record of every change. Append-only; database triggers refuse updates and deletes.
 
 ### Security
-- **Gateway:** HTTPS only; no key, unknown key or wrong plan refused (7 of 7).
-- **Secrets:** encrypted extensions; repository scan 0 real findings.
-- **Data location:** Event Streams and audit store in the EU; runtime, Data Hub and agent in the US.
+- **Keys:** a static key identifies a caller. No key, unknown key and wrong plan each got 403; the gateway run passed 7 of 7.
+- **OAuth:** short-lived scoped tokens instead of static keys. Production moves to OAuth.
+- **Secrets:** credentials kept hidden; here in encrypted extensions.
+- **Data location:** where data lives. Event Streams and audit store in the EU; runtime, Data Hub and agent in the US.
 
 ### Reliability, testing and monitoring
-- **Harness:** bars set before each run. Order flow 18 of 18, gateway 7 of 7, material sync 9 of 9, burst 3 of 3.
-- **Fault injection:** gated by a default-off switch: SAP host down, lost reply, stuck pending, resend, site down, bad master data.
-- **Monitoring:** flow counters, Process Reporting logs, a flow-health endpoint.
+- **Harness:** a script that runs and grades cases. Order flow 18 of 18 (last re-run 17 of 18: cold-start 502, envelope committed), gateway 7 of 7, material sync 9 of 9 (re-graded), burst 3 of 3. Latency bar changed after run 4.
+- **Fault injection:** causing failures on purpose. A default-off switch gates hooks in the API and posting process: SAP 503, lost reply, failed commit, stop after `pending`, queue failure. Stand-in endpoints cause outages; bad data and resends are real inputs.
+- **Monitoring:** watching a live system: counters, Process Reporting logs, flow health.
 
 ### AI and LLMs
-- **Agent:** an LLM calling tools toward a goal; here 3 read and 1 write tool via the gateway.
-- **Guardrails:** answer only from tool data, quote fields verbatim, cite audit IDs; approval on the write.
-- **Evals:** 4 triage, 3 attack, 1 approval case; scripts plus a fresh `claude -p` judge. Attacks 3 of 3 refused; root cause 3 of 4.
+- **Agent:** an LLM calling tools toward a goal; here 3 read and 1 write tool.
+- **Guardrails:** limits on what a model may do. Answer from tool data only, cite audit IDs; approval on the write.
+- **Evals:** graded test cases. 4 triage, 3 attack, 1 approval case; scripts plus a fresh `claude -p` judge. Attacks 3 of 3 refused; root cause 3 of 4.
 
 ## Design decisions and trade-offs
 - **Envelope batching:** fits free quotas. Cost: duplicates caught per envelope, not event.
-- **Audit with reversal:** meets the Quality need. Cost: two audit writes per envelope.
-- **Atom Queue kick:** the API had waited on posting and hit a 30-second edge timeout. A Platform API trigger needed a token and the last free licence.
-- **One Data Hub channel:** keeps a new site at zero new components.
-- **Cloud runtime:** no plant hardware to start. Cost: a shared start queue and data cap.
+- **Audit with reversal:** meets the audit need on stand-ins. Cost: two audit writes per envelope.
+- **Atom Queue kick:** the API had waited on posting and hit a 30-second edge timeout. Cost: a legacy Boomi feature, and the listener adds its own start delay.
+- **One Data Hub channel:** keeps a new site at zero new components. Cost: a down site gets no held queue and needs a resync.
+- **Cloud runtime:** no plant hardware. Cost: shared start queue, data cap.
 
 ## Limits and what is not built
+- Audit trail met on stand-ins only. Quality decides whether CSV applies; Process Reporting is not a GxP trail.
 - No 30-day soak or full day at West's volume.
-- A crash before the first audit row needs an MES resend.
-- The shared runtime login bypasses the gateway. Fix: private runtime and OAuth.
-- 9 of 30 burst sends got a cold-start 502; all committed.
-- Agent plant scope: instructions only.
+- The shared runtime login bypasses the gateway (production needs a private runtime); agent plant scope is set by instructions only.
 - Real SAP and MES, EU tenancy and DPA: **Next Phase**.
 
 ## Key numbers
-- 15,000 events, 0 lost; at least 1,409 a minute.
-- End-to-end p95 67 to 123 seconds; 136.9 under the burst. Not graded: no target set.
-- Material sync 290 to 301 seconds.
+- Burst: 15,000 events, 0 lost, at least 1,409 a minute; 9 of 30 sends got a cold-start 502.
+- End-to-end p95 67 to 123 seconds (136.9 in the burst); material sync 290 to 301 seconds; no targets set.
 
 ## Sources
 - /home/claude/portfolio/site/data/boomi-pov.js
 - /home/claude/portfolio/docs/inventory.md section F
-- boomi-go-to-market-project: systems/F-boomi/HISTORY.md, systems/F-boomi/agent/config, systems/F-boomi/tests/s6_testset.json, systems/F-boomi/components (file list)
+- boomi-go-to-market-project: systems/F-boomi/HISTORY.md, systems/F-boomi/agent/config, systems/F-boomi/tests/s6_testset.json, systems/F-boomi/components (file list), systems/F-boomi/standins/src/index.ts (meta endpoints)
 - boomi-go-to-market-project: DECISIONS.md (D43 to D53), PROGRESS.md
-- boomi-go-to-market-project: work/build-plan/BUILD-SPEC.md, work/security/SECURITY.md
-- boomi-go-to-market-project: runs/F-s2/2026-12-02-8, F-s3/2026-12-02-2, F-s4/2026-12-02-3, F-s5/2026-12-03-1, F-s6/2026-12-03-3 (checks.json)
+- boomi-go-to-market-project: work/build-plan/BUILD-SPEC.md, work/security/SECURITY.md, work/s2/PROGRESS.md (Atom Queue), work/s4/PROGRESS.md (single channel)
+- boomi-go-to-market-project: runs/F-s2/2026-12-02-8 and -10, F-s3/2026-12-02-2, F-s4/2026-12-02-3, F-s5/2026-12-03-1, F-s6/2026-12-03-3 (checks.json)

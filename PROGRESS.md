@@ -7,6 +7,7 @@ Printable question bank for the Boomi hiring-manager round | done when: SPEC req
 See PLAN.md.
 
 ## Findings
+- Portfolio claims that differ from code: see project-pages notes in final report | src: fact-checks
 - HM round = experience deep dive, fit, behavioral | src: Boomi blog, Glassdoor
 - Technical depth sits in the round 3 demo | src: Glassdoor SC review 2024
 - Recent Boomi interviews lean heavily on AI | src: Glassdoor 2026

@@ -13,6 +13,8 @@ See PLAN.md.
 - Portfolio site blocks fetching; content read from repo | src: jcallahanp/portfolio site/data
 
 ## Decisions
+- Project pages: one writer and one reviewer per project | why: John process; 7 independent tasks
+- Noble page from portfolio inventory only | why: GitHub repo holds README only
 - Guide built from boomi-se-handbook research, not new web research | why: already sourced and reviewed
 - Output renamed boomi-interview-prep.pdf | why: holds questions and SE guide
 - Deliverable is PDF only, no tags, no markdown copy | why: John prints it

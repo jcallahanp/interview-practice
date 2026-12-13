@@ -9,3 +9,6 @@
 - [x] T6 Rebuild as 1–2 page PDF, no source tags, add JD technical questions (John) | check: PDF 2 pages, 24 questions | evidence: build_pdf.py prints "24 questions"; pypdf 2 pages
 - [x] T7 Consistent formatting: full-sentence questions, no box, ellipses or grey text (John) | check: 2 pages, 24 questions | evidence: build prints "24 questions"; pypdf 2 pages
 - [x] T8 Add 2-page Boomi SE guide (deal team, steps, conventions, frameworks, tools, terms) | check: PDF 4 pages; fact-check PASS | evidence: pypdf 4 pages; reviewer FAIL 12 fixes → re-review PASS; sources research/se-guide-sources.md
+- [ ] T9 Write 7 project study pages per project-pages/WRITER.md | check: each 700–1,150 words, all sections | evidence:
+- [ ] T10 Fact-check each page against its sources | check: reviewer PASS per page | evidence:
+- [ ] T11 Build project-pages.pdf | check: each project 1–2 pages | evidence:

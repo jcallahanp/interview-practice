@@ -1,0 +1,22 @@
+# PROGRESS
+
+## Goal
+Printable question bank for the Boomi hiring-manager round | done when: SPEC requirements 1–7 pass independent review and a printable doc exists.
+
+## Plan
+See PLAN.md.
+
+## Findings
+- HM round = experience deep dive, fit, behavioral | src: Boomi blog, Glassdoor
+- Technical depth sits in the round 3 demo | src: Glassdoor SC review 2024
+- Recent Boomi interviews lean heavily on AI | src: Glassdoor 2026
+- Portfolio site blocks fetching; content read from repo | src: jcallahanp/portfolio site/data
+
+## Decisions
+- Cut to ~18 questions | why: John; 45 min holds 12–15 STAR answers
+- Technical questions at conceptual depth, no Boomi shape trivia | why: research places depth in demo round
+- Résumé and cover letter not committed | why: public repo; contact details
+- Interviewer note paraphrased, not copied | why: public repo
+
+## Blockers
+- none

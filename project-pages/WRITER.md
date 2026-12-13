@@ -2,8 +2,9 @@
 
 Purpose: John prints each page and studies it until he can explain the project in depth in a Boomi Presales SE interview. The page must hold everything he needs.
 
-## Length
-700 to 1,100 words (1 to 2 printed pages). Hard maximum 1,150 words, excluding the Sources section.
+## Length (revised 2026-12-13, John: "more concise")
+One printed page per project: about 550 to 650 words, excluding Sources. West POV only: up to two printed pages (about 1,100 words).
+Check: `python3 build_project_pages.py` and confirm the page count per project.
 
 ## Writing rules
 - Plain, short sentences. Active voice. One idea per sentence.
@@ -30,7 +31,7 @@ Only these elements:
 2. `## The business problem` (who has the problem, what it costs them, why the old way fails)
 3. `## How it works, end to end` (numbered steps, one per hop, naming each system and what crosses the hop)
 4. `## Components` (bullets: each part and its job)
-5. `## Technical concepts` with these `###` subheadings, in this order. For each, give the concept in plain words and then exactly how this project uses it. If the project does not use a concept, write one bullet: what it uses instead and what it would use at enterprise scale.
+5. `## Technical concepts` with only the `###` subheadings below that the project actually uses, in this order. For each concept, one plain-words clause, then how this project uses it. Never add a concept the project does not use: no "not used" bullets, no enterprise-scale alternatives.
    - `### Web services and APIs` (REST/HTTP, methods, status codes, JSON/XML, request and response, webhooks, SOAP or OData where present)
    - `### API design and API management` (contracts, versioning, validation, gateways, keys, plans, rate limits, developer access)
    - `### Enterprise messaging and events` (sync vs async, queues, topics, retries, dead-letter, idempotency, delivery guarantees, ordering)

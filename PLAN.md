@@ -8,3 +8,4 @@
 - [x] T5 Printable doc published | check: doc holds all 18 questions | evidence: Claude doc https://claude.ai/artifact/JyYLSr8tD2s8PsWDVfqvtB, 18 numbered items
 - [x] T6 Rebuild as 1–2 page PDF, no source tags, add JD technical questions (John) | check: PDF 2 pages, 24 questions | evidence: build_pdf.py prints "24 questions"; pypdf 2 pages
 - [x] T7 Consistent formatting: full-sentence questions, no box, ellipses or grey text (John) | check: 2 pages, 24 questions | evidence: build prints "24 questions"; pypdf 2 pages
+- [x] T8 Add 2-page Boomi SE guide (deal team, steps, conventions, frameworks, tools, terms) | check: PDF 4 pages; fact-check PASS | evidence: pypdf 4 pages; reviewer FAIL 12 fixes → re-review PASS; sources research/se-guide-sources.md

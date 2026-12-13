@@ -13,6 +13,8 @@ See PLAN.md.
 - Portfolio site blocks fetching; content read from repo | src: jcallahanp/portfolio site/data
 
 ## Decisions
+- Guide built from boomi-se-handbook research, not new web research | why: already sourced and reviewed
+- Output renamed boomi-interview-prep.pdf | why: holds questions and SE guide
 - Deliverable is PDF only, no tags, no markdown copy | why: John prints it
 - Added 6 JD technical-experience questions | why: John; HM may probe core requirements (Glassdoor: APIs + examples)
 - Cut to ~18 questions | why: John; 45 min holds 12–15 STAR answers

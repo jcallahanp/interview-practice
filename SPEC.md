@@ -21,7 +21,7 @@ I am John, preparing for the Boomi hiring-manager round. I print the question ba
 4. Includes "tell me about your experience" questions on the JD's core technical requirements (APIs, web services, API management, messaging, iPaaS, LLMs, prompt engineering, LLM platform APIs). No source tags on the page.
 5. Covers the five story types in the interviewer note: technical challenge, conflict, mistake, fast learn, persuasion.
 6. Includes questions to prepare for the interviewer and a feedback ask.
-7. Deliverable is a PDF of 1 to 2 printed pages: plain headings, numbered questions, no answers. Built by `build_pdf.py`; no markdown copy.
+7. Deliverable is a PDF: 2 pages of questions plus a 2-page Boomi SE guide: plain headings, numbered questions, no answers. Built by `build_pdf.py`; no markdown copy.
 
 ## Out of scope
 Answers, mock-interview scripts, round 3 demo prep.

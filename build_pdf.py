@@ -6,7 +6,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 from reportlab.platypus.flowables import HRFlowable
 
-INK, GREY, RULE, TINT = HexColor("#1a1a1a"), HexColor("#5f6368"), HexColor("#c9ccd1"), HexColor("#f2f4f7")
+INK, RULE = HexColor("#1a1a1a"), HexColor("#c9ccd1")
 
 SECTIONS = [
     ("Opening", [
@@ -19,7 +19,7 @@ SECTIONS = [
         "Tell me about a design decision in one of your builds. What were the options, and why did you choose that one?",
         "Tell me about a time you built an integration between two systems from start to finish.",
     ]),
-    ("Technical experience (job requirements)", [
+    ("Technical experience", [
         "Tell me about your experience with APIs and web services. Walk me through one you built or called.",
         "Tell me about a time you secured, published or managed an API.",
         "Tell me about your experience with enterprise messaging or event-driven integration. When would you use it instead of a direct API call?",
@@ -27,17 +27,17 @@ SECTIONS = [
         "Tell me about a time you used an LLM in a project. How did you improve its output with prompt engineering?",
         "Which LLM platform APIs have you worked with, and how would you choose one for a customer?",
     ]),
-    ("Tell me about a time when you…", [
-        "…solved a hard technical problem, or found out why something you built broke.",
-        "…had a conflict with a colleague, client or manager.",
-        "…made a mistake. What changed after it?",
-        "…had to learn something fast.",
-        "…persuaded someone who disagreed with you.",
-        "…used AI to solve a problem.",
-        "…found in discovery that a customer's real need was different from what they first asked for.",
-        "…turned a vague request into clear requirements.",
-        "…explained a technical idea to a non-technical person.",
-        "…worked with other people or specialists to reach a result.",
+    ("Behavioral", [
+        "Tell me about a time you solved a hard technical problem, or found out why something you built broke.",
+        "Tell me about a time you had a conflict with a colleague, client or manager.",
+        "Tell me about a time you made a mistake. What changed after it?",
+        "Tell me about a time you had to learn something fast.",
+        "Tell me about a time you persuaded someone who disagreed with you.",
+        "Tell me about a time you used AI to solve a problem.",
+        "Tell me about a time you found in discovery that a customer's real need was different from what they first asked for.",
+        "Tell me about a time you turned a vague request into clear requirements.",
+        "Tell me about a time you explained a technical idea to a non-technical person.",
+        "Tell me about a time you worked with other people or specialists to reach a result.",
     ]),
     ("Situations you may not have faced", [
         "A customer brings you a problem you have never seen, or asks a question you cannot answer. What do you do?",
@@ -55,15 +55,25 @@ HOW = [
 ]
 
 title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=17, leading=21, textColor=INK)
-sub = ParagraphStyle("s", fontName="Helvetica", fontSize=9.5, leading=13, textColor=GREY)
+sub = ParagraphStyle("s", fontName="Helvetica", fontSize=10.5, leading=14, textColor=INK)
 head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11.5, leading=14, textColor=INK, spaceBefore=11, spaceAfter=3)
 q = ParagraphStyle("q", fontName="Helvetica", fontSize=10.5, leading=14, textColor=INK)
 num = ParagraphStyle("n", parent=q, fontName="Helvetica-Bold", alignment=2)
-how = ParagraphStyle("w", fontName="Helvetica", fontSize=9.5, leading=12.5, textColor=INK)
 
 
 def numbered(items, start, style, num_style, width):
     rows = [[Paragraph(f"{start + i}.", num_style), Paragraph(t, style)] for i, t in enumerate(items)]
+    t = Table(rows, colWidths=[0.32 * inch, width - 0.32 * inch])
+    t.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (0, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+    ]))
+    return t
+
+
+def bulleted(items, style, mark_style, width):
+    rows = [[Paragraph("•", mark_style), Paragraph(t, style)] for t in items]
     t = Table(rows, colWidths=[0.32 * inch, width - 0.32 * inch])
     t.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -81,17 +91,14 @@ def build(path="question-bank.pdf"):
     story = [
         Paragraph("Boomi Presales SE: Hiring-Manager Round Questions", title),
         Spacer(1, 3),
-        Paragraph("Round 2 · 45 minutes · conversational. Expect 12 to 15 of these, with follow-ups.", sub),
-        Spacer(1, 9),
+        Paragraph("Round 2, 45 minutes. Expect 12 to 15 of these questions, with follow-ups.", sub),
+        Spacer(1, 2),
     ]
-    box = Table([[Paragraph("<b>How to answer</b>", how)],
-                 [numbered(HOW, 1, how, ParagraphStyle("hn", parent=how, alignment=2), w - 20)]], colWidths=[w])
-    box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), TINT),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, 0), 8), ("BOTTOMPADDING", (0, -1), (-1, -1), 8),
+    story.append(KeepTogether([
+        Paragraph("How to answer", head),
+        HRFlowable(width="100%", thickness=0.6, color=RULE, spaceBefore=0, spaceAfter=4),
+        bulleted(HOW, q, num, w),
     ]))
-    story.append(box)
     n = 1
     for name, items in SECTIONS:
         story.append(KeepTogether([

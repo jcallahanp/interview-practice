@@ -1,89 +1,57 @@
 # Noble Custom Coatings
-A replacement website for a custom paint shop, with a guided quote form whose submissions run through Boomi into a job sheet, a photo folder and two emails.
+A paint shop's replacement site, whose quote form runs through Boomi to a job sheet, photo folder and two emails.
 
 ## What it is
-The client is a custom paint shop for motorcycles and vehicles in Wilmington, NC. The project built a replacement for its template site: an Astro and Tailwind static site of about 30 pages, now a pre-launch preview while the domain is still on Wix. Its guided quote form accepts up to 5 photos and runs each submission through a Cloudflare Pages Function and Boomi into Google Drive, Sheets and email.
+The client is a custom paint shop for motorcycles and vehicles in Wilmington, NC. The project built an Astro and Tailwind static site of about 30 pages to replace its template site.
 
 ## The business problem
-The old site was a Wix template still titled "HOME | My Site", with blurry sections, tiny thumbnails and no project stories. Its contact form asked for no job type, took no photos and sent no follow-up. Quote requests arrived without the job type and photos the shop needs to price the job.
+The old Wix template was still titled "HOME | My Site", with blurry sections, tiny thumbnails and no project stories. Its contact form asked for no job type, took no photos and sent no follow-up, so quotes arrived without what the shop needs to price the job.
 
 ## How it works, end to end
-1. **Browser to Pages Function:** the customer picks a job type, describes the work and attaches up to 5 photos. The form sends multipart form data.
-2. **Pages Function checks:** the function rejects spam with a honeypot field and a minimum fill time, validates the fields, and encodes the photos as base64.
-3. **Pages Function to Boomi:** the function sends JSON in a versioned contract (v1.0) to a Boomi API Service listener over HTTP.
-4. **Boomi validate step:** Boomi checks the payload. Bad payloads are rejected; good ones continue.
-5. **Boomi to Google adapter:** Boomi makes one HTTP call to a small Google Apps Script adapter.
-6. **Adapter to Google:** the adapter skips duplicate submission IDs, files the photos in a Drive folder, adds a Sheet row with Status = New, and sends a shop alert and a customer auto-reply.
-7. **Response:** the result returns to the function and the browser. If Boomi takes over 20 seconds, the function returns "accepted" and Boomi keeps going.
+1. **Browser to Pages Function:** job type, description and up to 5 photos, sent as multipart form data.
+2. **Function checks:** a honeypot and a minimum fill time reject spam; fields are validated; photos are encoded as base64.
+3. **Function to Boomi:** JSON (contract v1.0) over HTTP to a Boomi API Service listener. Boomi rejects bad payloads.
+4. **Boomi to adapter:** one HTTP call to a small Google Apps Script adapter.
+5. **Adapter to Google:** skips duplicate IDs, files photos in Drive, adds a Sheet row (Status = New), emails shop and customer.
+6. **Response:** returns to the browser. If Boomi takes over 20 seconds, the function returns "accepted" and Boomi keeps going.
 
 ## Components
-- **Astro site:** about 30 pages: portfolio with case pages, before/after slider, finishes, about, quote form.
-- **Pages Function (TypeScript):** the server-side gate: spam checks, validation, photo encoding, the call to Boomi.
-- **JSON contract v1.0:** the agreed shape of a quote, with a version number.
-- **Boomi API Service listener:** the REST entry point into Boomi.
-- **Google Apps Script adapter:** one HTTP endpoint that writes to Drive, Sheets and email.
+- **Astro site:** portfolio with case pages, before/after slider, finishes, about, quote form.
+- **Pages Function (TypeScript):** the server-side gate in front of Boomi.
+- **Boomi listener and Apps Script adapter:** REST entry into Boomi; one HTTP endpoint writing to Drive, Sheets and email.
 
 ## Technical concepts
 
 ### Web services and APIs
-- **REST:** an API style built on resources at URLs, standard HTTP methods (GET, POST, PUT, DELETE) and stateless requests, usually carrying JSON. SOAP instead wraps XML in envelopes, sends everything to one endpoint and defines the contract in a WSDL. Here the function sends JSON to the Boomi listener over HTTP, and Boomi calls the adapter over HTTP.
-- **Multipart vs JSON:** multipart carries browser file uploads. The function converts it to one JSON body, photos as base64.
+- **REST:** resource URLs, HTTP methods, stateless requests, usually JSON. The function turns multipart uploads into JSON.
 
 ### API design and API management
-- **Contract and versioning:** a contract fixes field names and types; a version number names which shape a message follows. This contract is v1.0.
-- **Two validation layers:** the function before sending, Boomi on receipt.
-- **Gateway and rate limits:** the function calls the Boomi listener directly over synchronous HTTP, with no gateway. At enterprise scale, an API gateway would add keys, plans and rate limits.
+- **Versioned contract:** fixes field names and types; v1.0 names the shape. A breaking change needs a new, agreed version.
 
 ### Enterprise messaging and events
-- **Sync with an async fallback:** the browser waits for an answer. After 20 seconds the function answers "accepted" and Boomi finishes in the background.
-- **Idempotency:** handling a message twice has the same effect as once. The adapter dedupes on submission ID.
-- **Queues and dead-letter:** direct synchronous HTTP to the Boomi listener, no queue. At enterprise scale, a queue would hold submissions and park failures for replay.
+- **Sync with an async fallback:** the browser waits for an answer; after 20 seconds Boomi finishes in the background.
+- **Idempotency:** repeats have no extra effect. The adapter dedupes on submission ID, which must be unique and stable.
 
 ### Integration architecture
-- **iPaaS:** a hosted integration platform. Boomi is the hub between website and Google.
-- **Adapter pattern:** one small service translates between two systems. One HTTP connector replaces three Google connectors.
-
-### Data handling and quality
-- **Deduplication:** on submission ID, in the adapter.
-- **Storage:** photos go to a Drive folder; each job becomes one Sheet row with Status = New.
+- **iPaaS:** a hosted integration platform; Boomi is the hub. One HTTP connector to the adapter replaces three Google connectors.
 
 ### Security
-- **Spam control:** a honeypot field and a minimum fill time filter simple bots before Boomi is called.
-- **No OAuth client in Boomi:** the adapter keeps any Google OAuth client and app password out of Boomi.
-- **Server-side credentials:** the shared recipe keeps Boomi credentials in the function, not the browser, and uses HTTP Basic auth to the listener (sister-project notes).
+- **Credentials:** the adapter keeps any Google OAuth client and app password out of Boomi. The shared recipe keeps Boomi credentials in the function, not the browser, with HTTP Basic auth to the listener (sister-project notes).
 
 ### Reliability, testing and monitoring
-- **End-to-end test:** verified from the preview site: job row, photo folder, both emails.
-- **Latency:** Boomi's test cloud took 3 to 33 seconds per call. The function returns "accepted" after 20 seconds.
-- **Monitoring:** each run shows in Boomi process reporting.
-- **Site QA:** no broken links; Lighthouse mobile accessibility and best practices 100.
-
-### AI and LLMs
-- **Not used:** the flow is rule-based validation and routing. At enterprise scale, a model could classify job type or read photos; not built.
+- **Testing:** verified from the preview site (job row, photos, both emails); no broken links. Runs show in Boomi process reporting.
 
 ## Design decisions and trade-offs
-- **Apps Script adapter instead of Google connectors:** one HTTP connector, no OAuth client in Boomi. Cost: a custom script to maintain outside Boomi.
-- **Versioned JSON contract (v1.0):** one agreed shape between the website and Boomi. Cost: a breaking change needs a new version that both sides agree on.
-- **Multipart photos converted to base64 in JSON:** one JSON body carries the whole quote. Cost: base64 makes the photos about a third larger than the raw files.
+- **Apps Script adapter:** no OAuth client in Boomi. Cost: a custom script to maintain outside Boomi.
+- **Base64 photos in JSON:** one body carries the whole quote. Cost: photos become about a third larger.
 - **20-second "accepted" fallback:** the visitor is not left waiting. Cost: "accepted" is not a final confirmation.
-- **Dedupe on submission ID:** duplicate deliveries of the same submission ID are dropped. Cost: the submission ID must be unique and stable.
 
 ## Limits and what is not built
-- The project's GitHub repo is private and holds only a README; the code is not in it.
-- Flow 1 of 5 is built. The others, including appointment confirmation, status updates and review requests, are designed only.
-- The site is a pre-launch preview. Next Phase: move the real domain, still on Wix, to the new site.
-- The preview form is live: a submission creates a real row and emails.
-- No queue, gateway, rate limiting or dead-letter handling.
+- The private GitHub repo holds only a README, not the code. Flow 1 of 5 is built; the others, including appointment confirmation, status updates and review requests, are designed only.
+- The site is a pre-launch preview with a live form: a submission creates a real row and emails. Next Phase: move the domain off Wix.
 
 ## Key numbers
-- Up to 5 photos per quote.
-- About 30 pages.
-- Contract version 1.0.
-- 20-second threshold before the function returns "accepted".
-- Boomi test-cloud latency: 3 to 33 seconds.
-- 1 of 5 flows built.
-- 1 HTTP connector instead of 3 Google connectors.
-- Lighthouse mobile: accessibility 100, best practices 100.
+- Up to 5 photos; about 30 pages; 1 of 5 flows built; 1 HTTP connector instead of 3 Google connectors; 20-second threshold; Boomi test-cloud latency 3 to 33 seconds; Lighthouse mobile accessibility and best practices 100.
 
 ## Sources
 - /home/claude/portfolio/docs/inventory.md section B (Client, Problem, Built, Quote flow, Why the adapter, Scope honesty, QA, Stack, Form detail, live-form note). DO NOT PUBLISH list honored.

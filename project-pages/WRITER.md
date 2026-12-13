@@ -31,6 +31,7 @@ Only these elements:
 2. `## The business problem` (who has the problem, what it costs them, why the old way fails)
 3. `## How it works, end to end` (numbered steps, one per hop, naming each system and what crosses the hop)
 4. `## Components` (bullets: each part and its job)
+4b. `## Components` may be left out when the flow already names every part.
 5. `## Technical concepts` with only the `###` subheadings below that the project actually uses, in this order. For each concept, one plain-words clause, then how this project uses it. Never add a concept the project does not use: no "not used" bullets, no enterprise-scale alternatives.
    - `### Web services and APIs` (REST/HTTP, methods, status codes, JSON/XML, request and response, webhooks, SOAP or OData where present)
    - `### API design and API management` (contracts, versioning, validation, gateways, keys, plans, rate limits, developer access)

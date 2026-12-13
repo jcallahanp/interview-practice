@@ -12,4 +12,4 @@
 - [x] T9 Write 7 project study pages per project-pages/WRITER.md | check: each 700–1,150 words, all sections | evidence: 7 files; West POV cap raised to 1,350 (1,350)
 - [x] T10 Fact-check each page against its sources | check: reviewer PASS per page | evidence: all 7 FAIL→fix→recheck; final required fixes applied verbatim
 - [x] T11 Build project-pages.pdf | check: each project 1–2 pages | evidence: 14 pages, each project 2 (pypdf)
-- [ ] T12 Condense 6 pages to 1 page (West POV 2), drop unused concepts, drop Spec-Distill (John) | check: page counts; reviewer: no new or changed claims | evidence:
+- [x] T12 Condense 6 pages to 1 page (West POV 2), drop unused concepts, drop Spec-Distill (John) | check: page counts; reviewer: no new or changed claims | evidence: 7 pages total; reviewer 6 required fixes applied verbatim

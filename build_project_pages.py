@@ -17,7 +17,7 @@ title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=17, leading=21, 
 sub = ParagraphStyle("s", fontName="Helvetica", fontSize=10, leading=13, textColor=INK)
 head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=INK, spaceBefore=6, spaceAfter=2)
 head3 = ParagraphStyle("h3", fontName="Helvetica-Bold", fontSize=9.5, leading=11.5, textColor=INK, spaceBefore=3, spaceAfter=0)
-body = ParagraphStyle("b", fontName="Helvetica", fontSize=9, leading=11.3, textColor=INK, spaceAfter=0)
+body = ParagraphStyle("b", fontName="Helvetica", fontSize=9, leading=11, textColor=INK, spaceAfter=0)
 mark = ParagraphStyle("m", parent=body, alignment=2)
 MARK_W = 0.24 * inch
 
@@ -77,7 +77,7 @@ def build(out_path="project-pages.pdf"):
     if not files:
         sys.exit("no project pages")
     doc = SimpleDocTemplate(out_path, pagesize=letter, leftMargin=0.6 * inch, rightMargin=0.6 * inch,
-                            topMargin=0.55 * inch, bottomMargin=0.55 * inch,
+                            topMargin=0.45 * inch, bottomMargin=0.45 * inch,
                             title="Portfolio Projects: Technical Study Pages", author="John Callahan")
     story = []
     for i, f in enumerate(files):

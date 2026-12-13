@@ -14,12 +14,12 @@ from reportlab.platypus.flowables import HRFlowable
 
 INK, RULE = HexColor("#1a1a1a"), HexColor("#c9ccd1")
 title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=17, leading=21, textColor=INK)
-sub = ParagraphStyle("s", fontName="Helvetica", fontSize=10.5, leading=14, textColor=INK)
-head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11.5, leading=14, textColor=INK, spaceBefore=10, spaceAfter=3)
-head3 = ParagraphStyle("h3", fontName="Helvetica-Bold", fontSize=10.5, leading=13, textColor=INK, spaceBefore=6, spaceAfter=1)
-body = ParagraphStyle("b", fontName="Helvetica", fontSize=10, leading=13.2, textColor=INK, spaceAfter=3)
+sub = ParagraphStyle("s", fontName="Helvetica", fontSize=10, leading=13, textColor=INK)
+head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=INK, spaceBefore=7, spaceAfter=2)
+head3 = ParagraphStyle("h3", fontName="Helvetica-Bold", fontSize=9.5, leading=12, textColor=INK, spaceBefore=4, spaceAfter=0)
+body = ParagraphStyle("b", fontName="Helvetica", fontSize=9, leading=11.3, textColor=INK, spaceAfter=0)
 mark = ParagraphStyle("m", parent=body, alignment=2)
-MARK_W = 0.28 * inch
+MARK_W = 0.24 * inch
 
 
 def inline(text):
@@ -34,7 +34,7 @@ def row(marker, text, width):
     t.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (0, -1), 6),
-        ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
     ]))
     return t
 
@@ -55,7 +55,7 @@ def page(path, width):
             skip = name.lower() == "sources"
             if not skip:
                 out += [KeepTogether([Paragraph(inline(name), head),
-                                      HRFlowable(width="100%", thickness=0.6, color=RULE, spaceBefore=0, spaceAfter=4)])]
+                                      HRFlowable(width="100%", thickness=0.6, color=RULE, spaceBefore=0, spaceAfter=3)])]
             continue
         if skip:
             continue
@@ -76,8 +76,8 @@ def build(out_path="project-pages.pdf"):
     files = sorted(glob.glob("project-pages/[0-9][0-9]-*.md"))
     if not files:
         sys.exit("no project pages")
-    doc = SimpleDocTemplate(out_path, pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
-                            topMargin=0.65 * inch, bottomMargin=0.65 * inch,
+    doc = SimpleDocTemplate(out_path, pagesize=letter, leftMargin=0.6 * inch, rightMargin=0.6 * inch,
+                            topMargin=0.55 * inch, bottomMargin=0.55 * inch,
                             title="Portfolio Projects: Technical Study Pages", author="John Callahan")
     story = []
     for i, f in enumerate(files):
